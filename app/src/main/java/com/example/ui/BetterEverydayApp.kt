@@ -15,11 +15,13 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.AutoGraph
 import androidx.compose.material.icons.outlined.Checklist
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Today
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.AutoGraph
 import androidx.compose.material.icons.rounded.Checklist
 import androidx.compose.material.icons.rounded.Person
@@ -74,6 +76,7 @@ private enum class AppTab(
 ) {
     TODAY("today", R.string.nav_today, Icons.Rounded.Today, Icons.Outlined.Today),
     HABITS("habits", R.string.nav_habits, Icons.Rounded.Checklist, Icons.Outlined.Checklist),
+    COACH("coach", R.string.nav_coach, Icons.Rounded.AutoAwesome, Icons.Outlined.AutoAwesome),
     INSIGHTS("insights", R.string.nav_insights, Icons.Rounded.AutoGraph, Icons.Outlined.AutoGraph),
     PROFILE("profile", R.string.nav_profile, Icons.Rounded.Person, Icons.Outlined.Person),
 }
@@ -99,9 +102,19 @@ fun BetterEverydayApp(user: FirebaseUser) {
         },
     )
 
+    val coachViewModel: CoachViewModel = viewModel(
+        key = "coach_$currentUserId",
+        factory = viewModelFactory {
+            initializer { CoachViewModel() }
+        },
+    )
+
     val overviewState by viewModel.overviewState.collectAsStateWithLifecycle()
     val selectedDateKey by viewModel.selectedDateKey.collectAsStateWithLifecycle()
     val isBusy by viewModel.isBusy.collectAsStateWithLifecycle()
+    val adviceState by coachViewModel.adviceState.collectAsStateWithLifecycle()
+    val suggestionsState by coachViewModel.suggestionsState.collectAsStateWithLifecycle()
+    val addedTitles by coachViewModel.addedTitles.collectAsStateWithLifecycle()
 
     var currentTab by remember { mutableStateOf(AppTab.TODAY) }
     var showEditorSheet by remember { mutableStateOf(false) }
@@ -303,6 +316,31 @@ fun BetterEverydayApp(user: FirebaseUser) {
                                     },
                                     onArchiveToggle = viewModel::setHabitArchived,
                                     onDeleteHabit = viewModel::deleteHabit,
+                                )
+
+                                AppTab.COACH -> CoachScreen(
+                                    overview = overview,
+                                    selectedDateKey = selectedDateKey,
+                                    adviceState = adviceState,
+                                    suggestionsState = suggestionsState,
+                                    addedTitles = addedTitles,
+                                    onAskCoach = { prompt ->
+                                        coachViewModel.askCoach(prompt, overview, selectedDateKey)
+                                    },
+                                    onGenerateSuggestions = { goal ->
+                                        coachViewModel.generateHabitSuggestions(
+                                            focusGoal = goal,
+                                            overview = overview,
+                                            selectedDateKey = selectedDateKey,
+                                        )
+                                    },
+                                    onAddSuggestedHabit = { draft ->
+                                        viewModel.addHabit(draft) { success ->
+                                            if (success) {
+                                                coachViewModel.markSuggestionAdded(draft.title)
+                                            }
+                                        }
+                                    },
                                 )
 
                                 AppTab.INSIGHTS -> InsightsScreen(overview = overview)

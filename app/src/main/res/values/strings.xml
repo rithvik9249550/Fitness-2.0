@@ -4,6 +4,7 @@
     <!-- Navigation & Tabs -->
     <string name="nav_today">Today</string>
     <string name="nav_habits">Habits</string>
+    <string name="nav_coach">Coach</string>
     <string name="nav_insights">Insights</string>
     <string name="nav_profile">Profile</string>
 
@@ -91,4 +92,17 @@
     <string name="cd_delete_habit">Delete habit</string>
     <string name="cd_back">Navigate back</string>
     <string name="cd_user_avatar">User profile picture</string>
+
+    <!-- AI Coach -->
+    <string name="coach_title">Habit Coach</string>
+    <string name="coach_subtitle">Powered by Gemini using your real streaks and daily check-ins.</string>
+    <string name="coach_ask_heading">Ask for Guidance</string>
+    <string name="coach_input_hint">Ask how to stay consistent or plan your day…</string>
+    <string name="coach_ask_cta">Ask Coach</string>
+    <string name="coach_thinking">Thinking…</string>
+    <string name="coach_suggest_heading">Personalized Habit Ideas</string>
+    <string name="coach_suggest_subtitle">Get 3 tailored habits you can add in one tap.</string>
+    <string name="coach_goal_hint">Optional focus: better sleep, deep work, energy…</string>
+    <string name="coach_suggest_cta">Suggest 3 Habits</string>
+    <string name="coach_generating_ideas">Creating ideas…</string>
 </resources>
