@@ -31,7 +31,17 @@ jobs:
           gradle-version: "9.3.1"
 
       - name: Build debug APK
-        run: gradle assembleDebug
+        run: |
+          keytool -genkeypair -v \
+            -keystore debug.keystore \
+            -storepass android \
+            -alias androiddebugkey \
+            -keypass android \
+            -dname "CN=Android Debug,O=Android,C=US" \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000
+          gradle assembleDebug
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
