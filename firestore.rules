@@ -1,0 +1,177 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny all access by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Reusable Security Primitives ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidDateKey(dateKey) {
+      return dateKey is string && dateKey.size() == 10 && dateKey.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    // --- Validation Blueprints ---
+    function isValidHabit(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 80 &&
+        data.category in ['HEALTH', 'MIND', 'FOCUS', 'FITNESS', 'ROUTINE'] &&
+        data.timeOfDay in ['MORNING', 'AFTERNOON', 'EVENING', 'ANYTIME'] &&
+        data.targetCount is int && data.targetCount >= 1 && data.targetCount <= 50 &&
+        data.unit is string && data.unit.size() <= 20 &&
+        (!('reminderNote' in data) || (data.reminderNote is string && data.reminderNote.size() <= 160)) &&
+        data.colorKey in ['SAGE', 'TERRACOTTA', 'SLATE', 'OCEAN', 'PLUM', 'AMBER'] &&
+        data.archived is bool &&
+        data.currentStreak is int && data.currentStreak >= 0 && data.currentStreak <= 100000 &&
+        data.bestStreak is int && data.bestStreak >= 0 && data.bestStreak <= 100000 &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidHabitLog(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.habitId is string && isValidId(data.habitId) &&
+        isValidDateKey(data.dateKey) &&
+        data.completedCount is int && data.completedCount >= 0 && data.completedCount <= 500 &&
+        data.targetCount is int && data.targetCount >= 1 && data.targetCount <= 50 &&
+        data.completed is bool &&
+        (!('note' in data) || (data.note is string && data.note.size() <= 240)) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidReflection(data, userId, pathDateKey) {
+      return data.userId is string && data.userId == userId &&
+        isValidDateKey(data.dateKey) && data.dateKey == pathDateKey &&
+        data.mood in ['GREAT', 'GOOD', 'STEADY', 'LOW'] &&
+        data.winText is string && data.winText.size() <= 280 &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    // --- User-Scoped Collections ---
+    match /users/{userId} {
+
+      match /habits/{habitId} {
+        allow get: if isOwner(userId) && isValidId(habitId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(habitId) &&
+          incoming().keys().hasAll([
+            'userId', 'title', 'category', 'timeOfDay', 'targetCount',
+            'unit', 'colorKey', 'archived', 'currentStreak', 'bestStreak',
+            'createdAt', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'userId', 'title', 'category', 'timeOfDay', 'targetCount',
+            'unit', 'reminderNote', 'colorKey', 'archived', 'currentStreak', 'bestStreak',
+            'createdAt', 'updatedAt'
+          ]) &&
+          isValidHabit(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+          isValidId(habitId) &&
+          isValidHabit(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt && (
+            // Action: edit habit metadata or archive status
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'title', 'category', 'timeOfDay', 'targetCount',
+              'unit', 'reminderNote', 'colorKey', 'archived', 'updatedAt'
+            ]) ||
+            // Action: recalculate streak values
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'currentStreak', 'bestStreak', 'updatedAt'
+            ])
+          );
+
+        allow delete: if isOwner(userId) && isValidId(habitId);
+      }
+
+      match /habit_logs/{logId} {
+        allow get: if isOwner(userId) && isValidId(logId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(logId) &&
+          incoming().keys().hasAll([
+            'userId', 'habitId', 'dateKey', 'completedCount',
+            'targetCount', 'completed', 'createdAt', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'userId', 'habitId', 'dateKey', 'completedCount',
+            'targetCount', 'completed', 'note', 'createdAt', 'updatedAt'
+          ]) &&
+          isValidHabitLog(incoming(), userId) &&
+          exists(/databases/$(database)/documents/users/$(userId)/habits/$(incoming().habitId));
+
+        allow update: if isOwner(userId) &&
+          isValidId(logId) &&
+          isValidHabitLog(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().habitId == existing().habitId &&
+          incoming().dateKey == existing().dateKey &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'completedCount', 'targetCount', 'completed', 'note', 'updatedAt'
+          ]);
+
+        allow delete: if isOwner(userId) && isValidId(logId);
+      }
+
+      match /reflections/{dateKey} {
+        allow get: if isOwner(userId) && isValidDateKey(dateKey);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidDateKey(dateKey) &&
+          incoming().keys().hasAll([
+            'userId', 'dateKey', 'mood', 'winText', 'createdAt', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'userId', 'dateKey', 'mood', 'winText', 'createdAt', 'updatedAt'
+          ]) &&
+          isValidReflection(incoming(), userId, dateKey);
+
+        allow update: if isOwner(userId) &&
+          isValidDateKey(dateKey) &&
+          isValidReflection(incoming(), userId, dateKey) &&
+          incoming().userId == existing().userId &&
+          incoming().dateKey == existing().dateKey &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'mood', 'winText', 'updatedAt'
+          ]);
+
+        allow delete: if isOwner(userId) && isValidDateKey(dateKey);
+      }
+    }
+  }
+}

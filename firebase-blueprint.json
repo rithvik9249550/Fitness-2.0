@@ -1,0 +1,193 @@
+{
+  "entities": {
+    "Habit": {
+      "title": "Habit",
+      "description": "A user-defined daily habit with category, schedule, target count, and streak metadata.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "title": {
+          "type": "string",
+          "description": "Short habit name (1 to 80 characters)."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["HEALTH", "MIND", "FOCUS", "FITNESS", "ROUTINE"],
+          "description": "Habit category."
+        },
+        "timeOfDay": {
+          "type": "string",
+          "enum": ["MORNING", "AFTERNOON", "EVENING", "ANYTIME"],
+          "description": "Preferred time window."
+        },
+        "targetCount": {
+          "type": "integer",
+          "description": "Daily goal repetitions (1 to 50)."
+        },
+        "unit": {
+          "type": "string",
+          "description": "Optional unit label such as glasses or minutes (max 20 characters)."
+        },
+        "reminderNote": {
+          "type": "string",
+          "description": "Optional cue or short note (max 160 characters)."
+        },
+        "colorKey": {
+          "type": "string",
+          "enum": ["SAGE", "TERRACOTTA", "SLATE", "OCEAN", "PLUM", "AMBER"],
+          "description": "Accent palette token."
+        },
+        "archived": {
+          "type": "boolean",
+          "description": "Whether the habit is archived from daily view."
+        },
+        "currentStreak": {
+          "type": "integer",
+          "description": "Current consecutive days completed."
+        },
+        "bestStreak": {
+          "type": "integer",
+          "description": "Longest consecutive days completed."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on write."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "category",
+        "timeOfDay",
+        "targetCount",
+        "unit",
+        "colorKey",
+        "archived",
+        "currentStreak",
+        "bestStreak",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "HabitLog": {
+      "title": "HabitLog",
+      "description": "Daily completion record for a specific habit and calendar date.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "habitId": {
+          "type": "string",
+          "description": "Document ID of the parent Habit."
+        },
+        "dateKey": {
+          "type": "string",
+          "description": "Calendar date in YYYY-MM-DD format."
+        },
+        "completedCount": {
+          "type": "integer",
+          "description": "Recorded completions for the day (0 to 500)."
+        },
+        "targetCount": {
+          "type": "integer",
+          "description": "Target count snapshot for that day (1 to 50)."
+        },
+        "completed": {
+          "type": "boolean",
+          "description": "True when completedCount meets or exceeds targetCount."
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional note for the day (max 240 characters)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on write."
+        }
+      },
+      "required": [
+        "userId",
+        "habitId",
+        "dateKey",
+        "completedCount",
+        "targetCount",
+        "completed",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DailyReflection": {
+      "title": "DailyReflection",
+      "description": "Optional daily mood and small win reflection entry.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "dateKey": {
+          "type": "string",
+          "description": "Calendar date in YYYY-MM-DD format matching document ID."
+        },
+        "mood": {
+          "type": "string",
+          "enum": ["GREAT", "GOOD", "STEADY", "LOW"],
+          "description": "Daily mood rating."
+        },
+        "winText": {
+          "type": "string",
+          "description": "Short reflection on a daily win (max 280 characters)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on write."
+        }
+      },
+      "required": [
+        "userId",
+        "dateKey",
+        "mood",
+        "winText",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/habits/{habitId}": {
+      "schema": { "$ref": "#/entities/Habit" },
+      "description": "User-scoped daily habits."
+    },
+    "/users/{userId}/habit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/HabitLog" },
+      "description": "User-scoped daily completion logs keyed by habitId_YYYYMMDD."
+    },
+    "/users/{userId}/reflections/{dateKey}": {
+      "schema": { "$ref": "#/entities/DailyReflection" },
+      "description": "User-scoped daily mood and small win check-ins keyed by YYYY-MM-DD."
+    }
+  }
+}

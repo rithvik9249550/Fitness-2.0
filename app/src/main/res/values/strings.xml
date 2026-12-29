@@ -1,0 +1,94 @@
+<resources>
+    <string name="app_name">Better Everyday</string>
+
+    <!-- Navigation & Tabs -->
+    <string name="nav_today">Today</string>
+    <string name="nav_habits">Habits</string>
+    <string name="nav_insights">Insights</string>
+    <string name="nav_profile">Profile</string>
+
+    <!-- Auth -->
+    <string name="auth_title">Better Everyday</string>
+    <string name="auth_subtitle">Small daily habits, lasting momentum. Sign in to sync your routines, streaks, and daily check-ins securely across devices.</string>
+    <string name="auth_sign_in_google">Continue with Google</string>
+    <string name="auth_feature_streaks">Build effortless daily streaks</string>
+    <string name="auth_feature_insights">Track consistency with calm clarity</string>
+    <string name="auth_feature_sync">Private cloud backup with Google</string>
+    <string name="auth_error_missing_client">Google Sign-In configuration is missing. Please try rebuilding the app.</string>
+    <string name="auth_error_no_activity">Unable to open Google Sign-In right now.</string>
+    <string name="auth_error_unexpected">Unexpected credential received. Please try again.</string>
+
+    <!-- Common Actions -->
+    <string name="action_add_habit">Add Habit</string>
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_archive">Archive</string>
+    <string name="action_restore">Restore</string>
+    <string name="action_sign_out">Sign Out</string>
+    <string name="action_load_starters">Add Starter Habits</string>
+
+    <!-- Today Screen -->
+    <string name="today_daily_progress">Daily Progress</string>
+    <string name="today_all_done">Beautifully done today!</string>
+    <string name="today_empty_title">Start your daily rhythm</string>
+    <string name="today_empty_subtitle">Create your first habit or add four gentle starter habits to begin building streaks today.</string>
+    <string name="today_checkin_title">Evening Reflection</string>
+    <string name="today_checkin_hint">One small win from today…</string>
+    <string name="today_checkin_saved">Check-in saved</string>
+
+    <!-- Habits Screen -->
+    <string name="habits_title">All Habits</string>
+    <string name="habits_active">Active</string>
+    <string name="habits_archived">Archived</string>
+    <string name="habits_empty_archived">No archived habits yet.</string>
+    <string name="habits_delete_confirm_title">Delete habit?</string>
+    <string name="habits_delete_confirm_body">This removes the habit and stops tracking it going forward.</string>
+
+    <!-- Insights Screen -->
+    <string name="insights_title">Insights</string>
+    <string name="insights_weekly_completion">Last 7 Days</string>
+    <string name="insights_best_streak">Best Streak</string>
+    <string name="insights_total_checkins">Total Check-ins</string>
+    <string name="insights_consistency">7-Day Rate</string>
+    <string name="insights_by_habit">Habit Consistency</string>
+
+    <!-- Profile Screen -->
+    <string name="profile_title">Profile</string>
+    <string name="profile_signed_in_as">Signed in with Google</string>
+    <string name="profile_sync_status">Cloud sync active</string>
+    <string name="profile_total_habits">Active Habits</string>
+    <string name="profile_longest_streak">Longest Streak</string>
+    <string name="profile_about_title">About Better Everyday</string>
+    <string name="profile_about_body">Focus on tiny, repeatable actions each day. Every check-in saves instantly to your private cloud account.</string>
+
+    <!-- Form -->
+    <string name="form_new_habit">New Habit</string>
+    <string name="form_edit_habit">Edit Habit</string>
+    <string name="form_title_label">Habit name</string>
+    <string name="form_title_placeholder">e.g., Morning walk, Read 10 pages</string>
+    <string name="form_category_label">Category</string>
+    <string name="form_time_label">Best time of day</string>
+    <string name="form_target_label">Daily target</string>
+    <string name="form_unit_label">Unit (optional)</string>
+    <string name="form_unit_placeholder">glasses, min, pages</string>
+    <string name="form_note_label">Cue or note (optional)</string>
+    <string name="form_note_placeholder">After making coffee…</string>
+    <string name="form_color_label">Accent color</string>
+    <string name="form_error_title_empty">Please enter a habit name.</string>
+    <string name="form_error_title_long">Keep the habit name under 80 characters.</string>
+
+    <!-- Content descriptions -->
+    <string name="cd_auth_hero">Calm morning sunrise over rolling sage hills</string>
+    <string name="cd_today_banner">Botanical sage and warm dawn background</string>
+    <string name="cd_empty_sprout">Small sprout growing in a terracotta pot</string>
+    <string name="cd_increment_progress">Log one completion</string>
+    <string name="cd_decrement_progress">Decrease completion</string>
+    <string name="cd_toggle_complete">Toggle completion</string>
+    <string name="cd_edit_habit">Edit habit</string>
+    <string name="cd_delete_habit">Delete habit</string>
+    <string name="cd_back">Navigate back</string>
+    <string name="cd_user_avatar">User profile picture</string>
+</resources>

@@ -1,0 +1,6 @@
+{
+  "name": "Better Everyday",
+  "description": "A clean daily habit, routine, and progress tracker with streaks and cloud sync.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
